@@ -586,7 +586,7 @@ async def golden_config_get_device_context(device: str) -> str:
 async def golden_config_update_device_context(
     device: str,
     key: str,
-    value: str,
+    value: str | dict | list | int | float | bool,
     cr_number: Optional[str] = None,
 ) -> str:
     """Update a key in a device's config context. ITSM-gated.
@@ -606,8 +606,11 @@ async def golden_config_update_device_context(
 
     logger.info(f"golden_config_update_device_context device={device} key={key} cr={cr_number}")
     try:
-        parsed_value = json.loads(value)
-    except json.JSONDecodeError:
+        if isinstance(value, (dict, list, int, float, bool)):
+            parsed_value = value
+        else:
+            parsed_value = json.loads(value)
+    except (json.JSONDecodeError, TypeError):
         parsed_value = value  # treat as plain string
 
     keys = key.split(".")
